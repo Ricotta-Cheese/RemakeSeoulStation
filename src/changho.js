@@ -4,6 +4,8 @@
  *  - 볼트 지붕 셋: web/tools/pr_vault_changho.py (콘크리트 아치 + 띠살 핀·가로띠 + 한지 막)
  *  - 환승 마당: web/tools/pr_transfer_hall.py (버스환승센터 계단 ~ 지하 아트리움을 잇는 단정한 볼트, 아래 예약제 무대)
  *  - 서쪽 보행 마당: web/tools/pr_west_edge.py (서쪽 유리벽~차도 사이 포장, 가로수, 가로등)
+ *  - 모두의 길·거실 현관·코어: web/tools/pr_access.py, pr_access2.py
+ *  - 지역 쇼룸·트랜짓 라운지·기차 전망대·무대 마당: web/tools/pr_living3.py
  * 이 파일은 원래 지붕·기둥을 숨기고, 재질을 웹에 맞게 다듬고, 밤에 한지 막이 빛나게 해요. */
 import * as THREE from 'three';
 
@@ -14,6 +16,7 @@ const OLD = [
   'PR_Canopy_FacadeGlass', 'PR_Canopy_Mullions',
   'PR_BT_RoofPanels', 'PR_BT_RoofRibs', 'PR_CX_RoofPanels', 'PR_CX_RoofRibs', 'PR_SK_Roof', 'PR_SK_Ribs',
   'PR_EV_Roof', 'PR_EV_Columns', 'PR_EV_SignBand',   // 행사 마당 평지붕 → 환승 마당 볼트
+  'PR_EV_Stage', 'PR_EV_StageSteps', 'PR_EV_Backstage', 'PR_EV_Louvres', 'PR_EV_Sign', 'PR_EV_SignEN',   // 튀던 목재 무대 → 바닥 높이 석재 무대 마당(pr_living3.py)
 ];
 // Blender의 노드 결(얼룩·거푸집 무늬)은 glTF로 넘어오지 않아서 대표 톤을 지정
 const TONE = {

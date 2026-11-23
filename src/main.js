@@ -38,7 +38,7 @@ function layersFor(state) {
     s.add('existing_roads');
     if (tog.has('ug')) { s.add('ug_transit'); s.add('ug_interiors'); }
     if (stage === 'problems') {
-      for (const p of PROBLEMS) if (focus == null || focus === p.n) s.add(p.layer);
+      for (const p of PROBLEMS) if (focus == null || focus === p.n) (p.layers || [p.layer]).forEach((l) => s.add(l));
     }
   }
   return s;
@@ -608,7 +608,7 @@ function renderCard() {
     } else {
       const p = PROBLEMS.find((x) => x.n === state.focus);
       html = `<h3><span class="num bad">${p.n}</span>${p.title}</h3>
-        <dl><dt>어디서</dt><dd>${p.where}</dd><dt>왜</dt><dd>${p.why}</dd><dt>해법</dt><dd>${p.fix}</dd></dl>
+        <dl><dt>어디서</dt><dd>${p.where}</dd><dt>왜</dt><dd>${p.why}</dd>${(p.parts || []).map(([k, t]) => `<dt class="part">${k}</dt><dd>${t}</dd>`).join('')}<dt>해법</dt><dd>${p.fix}</dd></dl>
         <button class="sol" id="btn-sol">제안에서 해법 보기 →</button>`;
     }
   } else {
@@ -903,7 +903,7 @@ async function boot() {
   $('#intro').classList.add('done');
 
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 800));
-  idle(() => ['seoullo_e', 'seoullo_p', 'existing_station', 'existing_roads', 'existing_vehicles', 'proposal', 'props', 'water_garden', 'p1', 'p2', 'p3', 'p4', 'p5', 'proposal_interior']
+  idle(() => ['seoullo_e', 'seoullo_p', 'existing_station', 'existing_roads', 'existing_vehicles', 'proposal', 'props', 'water_garden', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'proposal_interior']
     .forEach((id) => loadLayer(id).catch(() => {})));
 }
 

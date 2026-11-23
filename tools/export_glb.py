@@ -32,7 +32,8 @@ LAYERS = {
     "ug_transit": ["Underground_Transit"],
     "ug_interiors": ["Underground_Interiors"],
     "p1": ["P1_Homeless_Drinking"], "p2": ["P2_Rally_Noise"], "p3": ["P3_Road_Barrier"],
-    "p4": ["P4_Rail_Severance"], "p5": ["P5_Underground_Maze"],
+    # 문제점 3개로 묶음: ①=p1+p2, ②=p3+p4+p5, ③=p6 (웹 content.js PROBLEMS의 layers)
+    "p4": ["P4_Vertical_Barrier"], "p5": ["P5_Underground_Maze"], "p6": ["P6_Station_Passthrough"],
     "proposal": ["PR_RailPark", "PR_NewStation", "PR_Plaza", "PR_CareCenter", "PR_Life", "PR_BusTerminal", "PR_Roads",
                  "PR_PlazaContent", "PR_WestStairs", "PR_StationSides", "PR_OculusGarden", "PR_Gallery",
                  "PR_Connector", "PR_SkyRoute", "PR_EventHall", "PR_Det_Sculpture", "PR_Det_Plaza",
@@ -50,11 +51,19 @@ LAYERS = {
 # 제안안 파일에서는 '현황' 도로 일부(버스환승센터 주변)가 지워져 있어서,
 # 원본 현황 파일(SeoulStation_Existing.blend)의 G_* 도로를 임시로 가져와 별도 레이어로 내보냄 (원본은 읽기만 함)
 EXISTING_BLEND = os.path.join(ROOT, "SeoulStation_Existing.blend")
+
+# 일부 레이어만 다시 내보낼 때: exec(코드, {"EXPORT_ONLY": ["p1", "p6"]}) 처럼 넘김.
+#   이때 masters.glb·instances.json은 건드리지 않음(GN 인스턴스가 있는 레이어는 전체 내보내기로).
+ONLY = globals().get("EXPORT_ONLY")
+if ONLY:
+    LAYERS = {k: v for k, v in LAYERS.items() if k in ONLY}
 EXTERNAL = {"existing_roads": (EXISTING_BLEND, lambda n: n.startswith("G_") and n != "G_Area_plaza"),
             "seoullo_e": (EXISTING_BLEND, lambda n: n.startswith("SL_"))}
 tmp_objs, tmp_cols = [], []
 mats_before = set(bpy.data.materials)
 for lid, (path, pick) in EXTERNAL.items():
+    if ONLY and lid not in ONLY:
+        continue
     if not os.path.exists(path):
         print("외부 레이어 건너뜀 (파일 없음):", path)
         continue
@@ -173,7 +182,7 @@ def unpatch():
         bc.default_value = dv
 
 
-EYE_RE = re.compile(r"(Eye_|Hall_|Concourse|OculusCurtain|Gallery|INT_|_UG_|MoonJar)")
+EYE_RE = re.compile(r"(Eye_|Hall_|Concourse|OculusCurtain|OculusCore|Gallery|INT_|_UG_|MoonJar)")
 
 
 def y_up(v):
@@ -287,7 +296,9 @@ try:
         report[lid] = (len(sel), round(os.path.getsize(path) / 1e6, 2))
 
     # 소품 원본(마스터)을 원점·무회전 상태로 한 파일에 내보냄. 노드 이름 = "M__" + 마스터 이름
-    if all_masters:
+    if all_masters and ONLY:
+        print("경고: 부분 내보내기에서 GN 인스턴스를 건너뜀 ->", list(inst_json))
+    elif all_masters:
         for k, me in all_masters.items():
             ob = bpy.data.objects.new("M__" + k, me)
             bpy.context.scene.collection.objects.link(ob)
