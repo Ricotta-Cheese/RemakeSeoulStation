@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
   <meta name="theme-color" content="#e8ecee" />
   <title>서울역 재디자인 3D</title>
-  <meta name="description" content="서울역의 현황 · 문제점 3가지 · '서울의 거실' 제안을 3D로 둘러보는 뷰어" />
+  <meta name="description" content="지금의 서울역(역사성 · 지역성 · 접근성) · 세 가지 문제 · '서울의 거실' 제안을 3D로 둘러보는 뷰어" />
   <meta property="og:title" content="서울역 재디자인 3D — 서울의 거실" />
-  <meta property="og:description" content="끊어진 곳을 잇고, 머물고 싶은 역으로. 현황 · 문제점 · 제안을 3D로 둘러보세요." />
+  <meta property="og:description" content="채우고, 잇고, 맞이하기. 지금의 서울역 · 세 가지 문제 · 제안을 3D로 둘러보세요." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e5b'/%3E%3Cpath d='M14 44h36M18 44V28l14-10 14 10v16' stroke='white' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/src/style.css" />
@@ -19,7 +19,7 @@
   <header id="hud">
     <div class="brand">
       <strong>서울역 재디자인</strong>
-      <span id="stage-title">현황</span>
+      <span id="stage-title">지금의 서울역</span>
     </div>
     <div class="hud-btns">
       <button id="btn-motion" class="pill on" aria-pressed="true" title="움직임 끄기"><i></i>움직임</button>
@@ -48,9 +48,9 @@
     </div>
     <div id="layers" class="chips toggles" hidden></div>
     <nav id="stages" role="tablist">
-      <button data-stage="existing" class="on" role="tab" aria-selected="true">① 현황</button>
-      <button data-stage="problems" role="tab" aria-selected="false">② 문제점</button>
-      <button data-stage="proposal" role="tab" aria-selected="false">③ 제안</button>
+      <button data-stage="existing" class="on" role="tab" aria-selected="true">① 지금의 서울역</button>
+      <button data-stage="problems" role="tab" aria-selected="false">② 세 가지 문제</button>
+      <button data-stage="proposal" role="tab" aria-selected="false">③ 서울의 거실</button>
     </nav>
   </section>
 
@@ -69,8 +69,9 @@
         <li><b>드래그</b>: 회전 · <b>핀치/휠</b>: 확대·축소 · <b>두 손가락/오른쪽 드래그</b>: 이동</li>
         <li>아래 <b>시점 버튼</b>이나 <b>‹ ›</b>로 장면을 넘겨요</li>
         <li><b>눈높이·실내 시점</b>에서는 제자리에서 고개를 돌려 둘러봐요</li>
-        <li><b>문제점</b>에서 번호를 누르고 <b>해법 보기</b>를 누르면 제안으로 바로 가요</li>
-        <li><b>현황과 비교</b>: 같은 자리에서 지금 모습을 봐요</li>
+        <li>순서는 발표와 같아요: <b>지금의 서울역</b>(역사성 · 지역성 · 접근성) → <b>세 가지 문제</b> → <b>서울의 거실</b>(채우기 · 잇기 · 맞이하기 · 마무리)</li>
+        <li><b>세 가지 문제</b>에서 번호를 누르고 <b>해법 보기</b>를 누르면 제안으로 바로 가요</li>
+        <li><b>지금과 비교</b>: 같은 자리에서 지금 모습을 봐요</li>
         <li><b>움직임</b>: 자동차·버스·기차·사람이 움직여요. 끄면 차량은 멈추고 사람은 모두 숨겨져요</li>
         <li><b>☾</b> 밤 모드 · <b>⤴</b> 지금 보는 시점 링크 공유</li>
       </ul>
@@ -85,7 +86,7 @@
   <div id="intro">
     <div class="intro-card">
       <h1>서울역 재디자인</h1>
-      <p>현황 · 문제점 · 제안 <b>'서울의 거실'</b>을 3D로 둘러보세요</p>
+      <p>지금의 서울역 · 세 가지 문제 · 제안 <b>'서울의 거실'</b>을 3D로 둘러보세요</p>
       <div class="intro-bar"><i></i></div>
       <small id="intro-msg">모델 불러오는 중…</small>
     </div>

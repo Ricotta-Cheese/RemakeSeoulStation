@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { STAGES, PROBLEMS, PLACES, LANDMARKS } from './content.js';
+import { STAGES, PROBLEMS, PLACES, LANDMARKS, EXTRA_CAMS } from './content.js';
 import { createTraffic, createWalkers } from './traffic.js';
 import { SOURCES, NOTES, PHOTOS } from './sources.js';
 
@@ -602,7 +602,7 @@ function renderCard() {
   const idx = seqIndex();
   let html = '', eyebrow = '';
   if (state.stage === 'problems') {
-    eyebrow = `문제점 · ${idx + 1} / ${seq.length}`;
+    eyebrow = `세 가지 문제 · ${idx + 1} / ${seq.length}`;
     if (state.focus == null) {
       html = `<h3>${STAGES.problems.title}</h3><p>${STAGES.problems.caption}</p>`;
     } else {
@@ -617,7 +617,7 @@ function renderCard() {
     const inG = g ? STAGES[state.stage].views.filter((x) => x.group === g && CAMS[x.cam]) : [];
     eyebrow = g ? `${g} · ${inG.indexOf(v) + 1} / ${inG.length}` : `${STAGES[state.stage].title} · ${idx + 1} / ${seq.length}`;
     const cmp = state.tog.has('cmp');
-    html = `<h3>${v ? v.label : STAGES[state.stage].title}${cmp ? ' <em class="was">현황</em>' : ''}</h3>
+    html = `<h3>${v ? v.label : STAGES[state.stage].title}${cmp ? ' <em class="was">지금</em>' : ''}</h3>
       <p>${v?.desc || STAGES[state.stage].caption}</p>
       ${v?.ref ? `<p class="ref">참고 · ${v.ref}</p>` : ''}`;
   }
@@ -877,6 +877,7 @@ async function boot() {
     fetch(`${BASE}data/instances.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
     fetch(`${BASE}data/paths.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
+  CAMS = { ...EXTRA_CAMS, ...CAMS };   // 웹에서만 쓰는 시점 (Blender 내보내기로 덮어쓰이지 않게 content.js에 둠)
   if (PATHS) {
     traffic = createTraffic(scene, PATHS); traffic.setNightLevel(nightK);
     loadMasters().then((m) => { traffic.addPeople(m); dirty = true; }).catch((e) => console.warn('people fail', e));

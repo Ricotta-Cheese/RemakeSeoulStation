@@ -27,6 +27,19 @@ export const SOURCES = [
     ],
   },
   {
+    title: '① 지금의 서울역 — 역사성 · 지역성 · 접근성',
+    note: '연표와 노선·이용객 수는 아래 자료 기준이에요. 주변 명소 거리는 구역사에서 잰 직선거리(OpenStreetMap 좌표)예요.',
+    items: [
+      ['서울시 — 남대문정차장에서 문화역서울284까지', 'https://mediahub.seoul.go.kr/archives/2018992'],
+      ['서울시 — 서울의 관문, 서울역 117년', 'https://mediahub.seoul.go.kr/archives/1092730'],
+      ['서울시 — 서울로7017 개장', 'https://news.seoul.go.kr/citybuild/archives/234594'],
+      ['서울시 — 서울역 주변 명소', 'https://mediahub.seoul.go.kr/archives/2019080'],
+      ['뉴시스 — GTX-A 운정중앙~서울역 개통 (2024)', 'https://mobile.newsis.com/view/NISX20241227_0003012601'],
+      ['머니투데이 — 서울역~인천공항 직통 43분', 'https://www.mt.co.kr/estate/2022/05/22/2022052207210025150'],
+      ['세계일보 — 서울역 하루 이용객 (2025)', 'https://www.segye.com/newsView/20250803506473'],
+    ],
+  },
+  {
     title: '② 문제점 근거',
     items: [
       ['서울시 복지 — 노숙인 밀집지역 시설 24시간 운영', 'https://news.seoul.go.kr/welfare/archives/9697'],
