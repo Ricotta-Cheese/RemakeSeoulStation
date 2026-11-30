@@ -31,6 +31,13 @@
 
   <div id="loadbar"><i></i></div>
 
+  <!-- 발표 순서 3단계: 위쪽에 고정 (휴대폰에서 아래 패널을 짧게 하려고 위로 옮김) -->
+  <nav id="stages" role="tablist">
+    <button data-stage="existing" class="on" role="tab" aria-selected="true">① 지금의 서울역</button>
+    <button data-stage="problems" role="tab" aria-selected="false">② 세 가지 문제</button>
+    <button data-stage="proposal" role="tab" aria-selected="false">③ 서울의 거실</button>
+  </nav>
+
   <section id="panel">
     <button id="btn-fold" aria-label="패널 접기"><span></span></button>
     <div id="card" aria-live="polite"></div>
@@ -47,11 +54,6 @@
       <button id="btn-layers" class="layers" aria-expanded="false">레이어 ▾</button>
     </div>
     <div id="layers" class="chips toggles" hidden></div>
-    <nav id="stages" role="tablist">
-      <button data-stage="existing" class="on" role="tab" aria-selected="true">① 지금의 서울역</button>
-      <button data-stage="problems" role="tab" aria-selected="false">② 세 가지 문제</button>
-      <button data-stage="proposal" role="tab" aria-selected="false">③ 서울의 거실</button>
-    </nav>
   </section>
 
   <div id="toast" role="status"></div>

@@ -109,10 +109,26 @@ function resize() {
   composer.setSize(w, h);
   bloom.resolution.set(w / 2, h / 2);
   camera.aspect = w / h;
+  applyViewShift();
   camera.updateProjectionMatrix();
   dirty = true;
 }
-window.addEventListener('resize', resize);
+
+/* 화면 중심 옮기기: 휴대폰에서는 아래 시트와 위쪽 막대 사이, 보이는 영역의 가운데에 시점 중심이 오게 함.
+   setViewOffset으로 그림만 위로 밀어서 확대 비율은 그대로 */
+const view = { shift: 0, want: 0 };
+function applyViewShift() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(view.shift) < 0.5) camera.clearViewOffset();
+  else camera.setViewOffset(w, h, 0, view.shift, w, h);
+}
+function stepViewShift(dt) {
+  if (Math.abs(view.want - view.shift) < 0.5) return;
+  view.shift += (view.want - view.shift) * Math.min(1, dt * 7);
+  if (Math.abs(view.want - view.shift) < 0.5) view.shift = view.want;
+  applyViewShift(); camera.updateProjectionMatrix(); dirty = true;
+}
+window.addEventListener('resize', () => { resize(); measureSheet(); });
 resize();
 
 /* ------------------------------------------------------------------ *
@@ -550,8 +566,8 @@ function chip(label, on, fn, extra = '') {
 function goView(v) {
   state.cam = v.cam;
   state.tog.delete('cmp');
+  if (state.stage === 'proposal' && !(v.needs || []).includes('ug')) state.tog.delete('ug');
   if (v.needs) for (const n of v.needs) state.tog.add(n);
-  else if (state.stage === 'proposal') { state.tog.delete('ug'); }
   refresh();
   flyTo(v.cam);
 }
@@ -608,6 +624,7 @@ function renderCard() {
     } else {
       const p = PROBLEMS.find((x) => x.n === state.focus);
       html = `<h3><span class="num bad">${p.n}</span>${p.title}</h3>
+        <p class="peek-sum">${p.why.split(/(?<=[.요])\s/)[0]}</p>
         <dl><dt>어디서</dt><dd>${p.where}</dd><dt>왜</dt><dd>${p.why}</dd>${(p.parts || []).map(([k, t]) => `<dt class="part">${k}</dt><dd>${t}</dd>`).join('')}<dt>해법</dt><dd>${p.fix}</dd></dl>
         <button class="sol" id="btn-sol">제안에서 해법 보기 →</button>`;
     }
@@ -734,7 +751,7 @@ function updateLabels() {
     _v.copy(l.pos).project(camera);
     const behind = _v.z > 1 || _v.z < -1;
     const x = (_v.x * 0.5 + 0.5) * w, y = (-_v.y * 0.5 + 0.5) * h;
-    const off = behind || x < -40 || x > w + 40 || y < -20 || y > h + 20;
+    const off = behind || x < -40 || x > w + 40 || y < view.top + 8 || y > view.bottom - 4;
     // 눈높이·실내 시점에서는 벽 너머 라벨이 겹쳐 보여서 숨김
     const hide = off || eyeMode || (l.kind === 'landmark' && !aerial);
     l.el.classList.toggle('hide', hide);
@@ -778,6 +795,7 @@ renderer.setAnimationLoop((t) => {
   timer.update(t);
   const dt = Math.min(timer.getDelta(), 0.05);
   stepTween(dt);
+  stepViewShift(dt);
   stepDayNight(dt);
   stepTour();
   if (motion) {
@@ -799,14 +817,65 @@ renderer.setAnimationLoop((t) => {
   }
 });
 
+/* ------------------------------------------------------------------ *
+ *  휴대폰 아래 시트: 작게(peek) · 중간(half) · 크게(full)
+ * ------------------------------------------------------------------ */
+const phoneMQ = window.matchMedia('(max-width: 1023px)');
+const isPhone = () => phoneMQ.matches;
+let sheet = 'peek';
+function setSheet(s) {
+  sheet = s;
+  document.body.dataset.sheet = isPhone() ? s : '';
+  $('#btn-fold').setAttribute('aria-label', { peek: '설명 펼치기', half: '더 펼치기', full: '설명 줄이기' }[s]);
+  measureSheet();
+}
+/* 보이는 영역: 위쪽 단계 막대 아래 ~ 아래 시트 위. 그 가운데로 화면 중심을 옮김 */
+function measureSheet() {
+  requestAnimationFrame(() => {
+    const h = window.innerHeight;
+    const st = $('#stages').getBoundingClientRect(), pn = $('#panel').getBoundingClientRect();
+    const immersive = document.body.classList.contains('immersive');
+    view.top = immersive ? 0 : st.bottom;
+    view.bottom = isPhone() && !$('#panel').classList.contains('folded') ? pn.top : h;
+    view.want = isPhone() ? Math.max(0, Math.round((h - view.bottom - view.top) / 2)) : 0;
+    dirty = true;
+  });
+}
+phoneMQ.addEventListener('change', () => setSheet(sheet));
+view.top = 0; view.bottom = window.innerHeight;
+
 function bindUI() {
   document.querySelectorAll('#stages button').forEach((b) => b.addEventListener('click', () => { stopTour(); setStage(b.dataset.stage); }));
   const fold = (on) => {
     $('#panel').classList.toggle('folded', on);
     document.body.classList.toggle('immersive', on);   // 위쪽 버튼도 함께 숨김
     $('#btn-fold').setAttribute('aria-label', on ? '패널 열기' : '패널 접기');
+    measureSheet();
   };
-  $('#btn-fold').addEventListener('click', () => fold(!$('#panel').classList.contains('folded')));
+  // 휴대폰: 손잡이를 누르면 작게→중간→크게, 위아래로 끌면 한 단계씩. 맨 아래에서 더 내리면 접힘
+  const order = ['peek', 'half', 'full'];
+  const step = (d) => {
+    if ($('#panel').classList.contains('folded')) { if (d > 0) { fold(false); setSheet('peek'); } return; }
+    const i = order.indexOf(sheet) + d;
+    if (i < 0) fold(true); else setSheet(order[Math.min(i, order.length - 1)]);
+  };
+  let drag = null;
+  $('#btn-fold').addEventListener('pointerdown', (e) => { if (isPhone()) drag = { y: e.clientY, moved: false }; });
+  window.addEventListener('pointermove', (e) => { if (drag && Math.abs(e.clientY - drag.y) > 8) drag.moved = true; });
+  window.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y, moved = drag.moved; drag = null;
+    if (moved && Math.abs(dy) > 30) { step(dy < 0 ? 1 : -1); drag = { swallow: true }; setTimeout(() => (drag = null), 0); }
+  });
+  $('#btn-fold').addEventListener('click', () => {
+    if (drag?.swallow) return;
+    if (!isPhone()) return fold(!$('#panel').classList.contains('folded'));
+    if ($('#panel').classList.contains('folded')) { fold(false); setSheet('peek'); }
+    else setSheet(order[(order.indexOf(sheet) + 1) % order.length]);
+  });
+  $('#card').addEventListener('click', (e) => { if (isPhone() && sheet === 'peek' && !e.target.closest('button')) setSheet('half'); });
+  canvas.addEventListener('pointerdown', () => { if (isPhone() && sheet !== 'peek') setSheet('peek'); });
+  new ResizeObserver(measureSheet).observe($('#panel'));
   $('#btn-help').addEventListener('click', () => ($('#help').hidden = false));
   // 도움말 탭: 조작법 / 참고·출처
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -859,6 +928,7 @@ function bindUI() {
     else if (e.key === 'h' || e.key === 'H') fold(!$('#panel').classList.contains('folded'));
     else if (e.key === ' ') { e.preventDefault(); tour.on ? stopTour() : startTour(); }
   });
+  setSheet('peek');
 }
 
 let toastTimer = null;

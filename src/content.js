@@ -53,11 +53,11 @@ export const STAGES = {
         ref: '뉴욕 브라이언트 파크 — 금지보다 활기' },
       { cam: 'CAM_PR_Eye_Forecourt', label: '광장 눈높이', group: '채우기',
         desc: '숲 키오스크 옆 카페 테라스에서 본 광장이에요. 링 가로등, 길찾기 안내판, 분리수거함, 음수대를 곳곳에 두었어요.' },
-      { cam: 'CAM_PR_MoonJar', label: '달항아리', group: '채우기',
+      { cam: 'CAM_WEB_MoonJar', label: '달항아리', group: '채우기',
         desc: '중앙 광장의 높이 4.6m 거울 스테인리스 달항아리예요. 얕은 물 위에서 물벽과 하늘을 비춰요.' },
       { cam: 'CAM_PR_SouthCourt', label: '남측 광장', group: '채우기',
         desc: '대계단 앞 남측 광장이에요. 계단 남쪽 끝까지 넓히고 연결 회랑 보행로를 따라 비스듬히 잘랐어요.' },
-      { cam: 'CAM_PR_Atrium', label: '아트리움', group: '채우기', needs: ['int'],
+      { cam: 'CAM_WEB_Atrium', label: '아트리움', group: '채우기', needs: ['int'],
         desc: '광장에서 지하 대합실로 바로 내려가는 지름 36m 원형 선큰 마당이에요.' },
       { cam: 'CAM_PR_BusTerminal', label: '버스환승센터', group: '잇기',
         desc: '한강대로 구간을 버스 전용 거리로 바꾸고 광장과 같은 높이에 콘크리트 띠살 셸 버스환승센터를 지었어요. 차도를 건너지 않고 버스를 타요.' },
@@ -77,8 +77,8 @@ export const STAGES = {
       { cam: 'CAM_PR_UG_Domes', label: '오방색 빛 돔', group: '잇기', needs: ['ug'],
         desc: '선로 아래 구간은 청·적·황·백 오방색 빛 돔 9개가 이정표가 돼요. 공항철도 쪽에는 수하물 카트를 두었어요.',
         ref: '뮌헨 베스트프리드호프역 조명 돔' },
-      { cam: 'CAM_PR_B1_Atrium', label: '선큰 아트리움', group: '잇기', needs: ['ug'],
-        desc: '지하 대합실에서 올려다본 선큰 아트리움이에요. 지상과 지하가 한눈에 보여 방향을 잡기 쉬워요.' },
+      { cam: 'CAM_WEB_SunkenUp', label: '선큰 아트리움', group: '잇기', needs: ['int'],
+        desc: '지하 대합실 높이에서 올려다본 선큰 아트리움이에요. 지상과 지하가 한눈에 보여 방향을 잡기 쉬워요.' },
       { cam: 'CAM_PR_UG_Diagram', label: '지하 구조도', group: '잇기', needs: ['ug'],
         desc: '노선별 수직 코어와 환승 척추를 색으로 나눠 보여 주는 투시 다이어그램이에요.' },
       { cam: 'CAM_PR_OculusCore', label: '공항철도·오큘러스 코어', group: '맞이하기', needs: ['int'],
@@ -159,7 +159,7 @@ export const PROBLEMS = [
 
 export const PLACES = [
   { n: '★', title: '새 서울역 · 그늘 지붕 홀', cam: 'CAM_PR_Eye_Hall', badge: 'PRT0_Badge', needs: ['int'] },
-  { n: 1, title: '공공 라운지 · 돌봄센터', cam: 'CAM_PR_Atrium', badge: 'PRT1_Badge', needs: ['int'] },
+  { n: 1, title: '공공 라운지 · 돌봄센터', cam: 'CAM_WEB_Atrium', badge: 'PRT1_Badge', needs: ['int'] },
   { n: 2, title: '물의 정원', cam: 'CAM_PR_WaterGarden', badge: 'PRT2_Badge' },
   { n: 3, title: '버스환승센터', cam: 'CAM_PR_BusTerminal', badge: 'PRT3_Badge' },
   { n: 4, title: '모두의 길 · 무장애 동선', cam: 'CAM_PR_Access', badge: 'PRT4_Badge' },
@@ -186,5 +186,9 @@ export const EXTRA_CAMS = {
   CAM_WEB_Traffic: { pos: [118.0, 75.0, 330.0], target: [105.0, 0.0, -150.0], fov: 45.0 },
   CAM_WEB_West: { pos: [170.0, 170.0, 10.0], target: [-260.0, 0.0, -40.0], fov: 45.0 },
   CAM_WEB_OldStation: { pos: [95.0, 45.0, -5.0], target: [5.0, 8.0, -58.0], fov: 45.0 },
+  // 달항아리·아트리움·선큰 아트리움: Blender 카메라가 기둥·지붕판·지하 라벨에 가려져 웹 전용으로 다시 잡음
+  CAM_WEB_MoonJar: { pos: [58.0, 3.0, 34.9], target: [66.0, 2.6, 21.0], fov: 50.0, eye: true },
+  CAM_WEB_Atrium: { pos: [20.0, 26.0, 82.0], target: [50.0, -5.0, 44.0], fov: 55.0 },
+  CAM_WEB_SunkenUp: { pos: [46.0, -4.2, 37.0], target: [50.0, 7.0, 64.0], fov: 72.0, eye: true },
   CAM_WEB_People: { pos: [96.0, 26.0, 4.0], target: [40.0, 0.0, -72.0], fov: 55.0 },
 };
